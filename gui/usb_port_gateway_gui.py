@@ -79,28 +79,49 @@ USBTMC_UNIT = "usb-port-gateway-usbtmc"
 STATIC_DIR = Path(__file__).resolve().parent / "static"
 
 BAUD_RATES = (300, 1200, 2400, 4800, 9600, 19200, 38400, 57600, 115200, 230400, 460800, 921600)
-DEFAULT_PORT = {"mode": "raw", "baud": 9600, "bits": 8, "parity": "n", "stop": 1, "flow": "none",
+DEFAULT_PORT = {"mode": "raw", "baud": 115200, "bits": 8, "parity": "n", "stop": 1, "flow": "none",
                 "web_only": False}
 MAX_CLIENTS = 4  # per socket; one more disconnects the oldest
 # How the Terminal shows a socket: nothing here reaches the device's port.
 DEFAULT_TERMINAL = {"input": "keys", "eol": "cr", "size": "fit", "hex": False}
+MAX_NAME = 30  # characters in a port's name
 
 
 # ---------------------------------------------------------------- sockets
+
+def is_built_in(port):
+    """A network adapter, such as the Ethernet that is wired to the hub on the
+    ETH/USB HUB HAT, or a device inside the hub itself: some hubs have a HID
+    device of their own on one port. That one has the hub's vendor ID.
+    """
+    dev = USB_DIR / port
+    if any(dev.glob("*:*/tty*")) or any(dev.glob("*:*/usbmisc/usbtmc*")):
+        return False
+    hub = USB_DIR / port.rpartition(".")[0]
+    vendor = read_attr(dev / "idVendor")
+    return any(dev.glob("*:*/net/*")) or (
+        "." in port and bool(vendor) and vendor == read_attr(hub / "idVendor"))
+
+
+def is_unwired(port):
+    """Port 4 of the hub chip on a Raspberry Pi 3 B+ (LAN7515) goes nowhere."""
+    lan = USB_DIR / f"{ROOT_PORT}.1.1"
+    return port == f"{ROOT_PORT}.4" and (
+        read_attr(lan / "idVendor"), read_attr(lan / "idProduct")) == ("0424", "7800")
+
 
 def detect_sockets(port=ROOT_PORT):
     """The USB ports a device can be plugged into, in order: ["1-1.1", ...].
 
     Follows hubs behind hubs (a 7-port hub is often two 4-port ones), and
-    leaves out ports with a network adapter, such as the Ethernet that is wired
-    to the hub on the ETH/USB HUB HAT. Empty when nothing is connected.
+    leaves out what can't be a socket: see is_built_in. Empty when nothing is
+    connected.
     """
     dev = USB_DIR / port
     if not dev.exists():
-        return [] if port == ROOT_PORT else [port]
+        return [] if port == ROOT_PORT or is_unwired(port) else [port]
     if read_attr(dev / "bDeviceClass") != "09":
-        network = any(dev.glob("*:*/net/*")) and not any(dev.glob("*:*/tty*"))
-        return [] if network else [port]
+        return [] if is_built_in(port) else [port]
     children = int(read_attr(dev / "maxchild") or 0)
     return [p for i in range(1, children + 1) for p in detect_sockets(f"{port}.{i}")]
 
@@ -110,9 +131,11 @@ def use_sockets(cfg, found):
     old = cfg.get("sockets", DEFAULT_SOCKETS)
     ports = {p: cfg["ports"].get(str(n)) for n, p in enumerate(old, 1)}
     terminal = {p: cfg["terminal"].get(str(n)) for n, p in enumerate(old, 1)}
+    names = {p: cfg["names"].get(str(n)) for n, p in enumerate(old, 1)}
     cfg["sockets"] = found[:MAX_SOCKETS]
     cfg["ports"] = {str(n): ports.get(p) for n, p in enumerate(cfg["sockets"], 1)}
     cfg["terminal"] = {str(n): terminal.get(p) for n, p in enumerate(cfg["sockets"], 1)}
+    cfg["names"] = {str(n): names.get(p) for n, p in enumerate(cfg["sockets"], 1)}
     fill_defaults(cfg)
 
 
@@ -129,6 +152,8 @@ def fill_defaults(cfg):
         old = cfg.get(key) or {}
         cfg[key] = {str(n): {k: (old.get(str(n)) or {}).get(k, v) for k, v in defaults.items()}
                     for n in sockets(cfg)}
+    names = cfg.get("names") or {}
+    cfg["names"] = {str(n): names.get(str(n)) or "" for n in sockets(cfg)}
 
 
 # ---------------------------------------------------------------- config
@@ -207,6 +232,15 @@ def validate_terminal(t):
             or out["size"] not in ("fit", "80x24") or not isinstance(out["hex"], bool)):
         raise ValueError("unknown terminal setting")
     return out
+
+
+def validate_name(name):
+    if not isinstance(name, str):
+        raise ValueError("the name must be text")
+    name = " ".join(name.split())
+    if len(name) > MAX_NAME or not name.isprintable():
+        raise ValueError(f"the name can have up to {MAX_NAME} characters")
+    return name
 
 
 def render_ser2net(cfg, n):
@@ -577,6 +611,7 @@ def socket_status(cfg):
         port = ESPHOME_API_PORT if esphome else PORT_BASE + n
         result.append({
             "socket": n,
+            "name": cfg["names"][str(n)],
             "port": port,
             "usb_port": usb_port(cfg, n),
             "device": device_info(usb_port(cfg, n)),
@@ -678,6 +713,21 @@ async def api_terminal(request):
         cfg["terminal"][n] = validate_terminal(await read_json(request))
     except (KeyError, ValueError, TypeError) as e:
         return web.json_response({"ok": False, "error": f"Invalid settings: {e}"}, status=400)
+    async with request.app["settings_lock"]:
+        save_config(cfg)
+    return web.json_response({"ok": True})
+
+
+async def api_name(request):
+    """The user's own name for a socket. Nothing is restarted."""
+    cfg = request.app["cfg"]
+    n = request.match_info["n"]
+    if n not in cfg["names"]:
+        raise web.HTTPNotFound()
+    try:
+        cfg["names"][n] = validate_name((await read_json(request))["name"])
+    except (KeyError, ValueError, TypeError) as e:
+        return web.json_response({"ok": False, "error": f"Invalid name: {e}"}, status=400)
     async with request.app["settings_lock"]:
         save_config(cfg)
     return web.json_response({"ok": True})
@@ -970,6 +1020,7 @@ def make_app():
     app.router.add_get("/api/log", api_log)
     app.router.add_post("/api/settings", api_settings)
     app.router.add_post("/api/terminal/{n}", api_terminal)
+    app.router.add_post("/api/name/{n}", api_name)
     app.router.add_post("/api/detect", api_detect)
     app.router.add_get(r"/ws/terminal/{n:\d+}", ws_terminal)
     mcp_server.setup(app, sys.modules[__name__])

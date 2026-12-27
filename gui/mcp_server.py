@@ -128,7 +128,7 @@ class Mcp:
         self.tools = {
             "list_ports": (
                 self.list_ports, False, "List ports",
-                "The gateway's ports: the device in each, its mode, serial settings, address and connected clients.",
+                "The gateway's ports: the user's name for each, the device in it, its mode, serial settings, address and connected clients.",
                 schema(), {}),
             "get_system_info": (
                 self.get_system_info, False, "System info",
@@ -224,7 +224,7 @@ class Mcp:
         for s in self.gw.socket_status(self.cfg):
             p, d = s["settings"], s["device"]
             serial = p["mode"] in self.gw.SER2NET_MODES
-            port = {"port": s["socket"], "device": d and {
+            port = {"port": s["socket"], "name": s["name"], "device": d and {
                         "name": " ".join(filter(None, (d.get("manufacturer"), d.get("product")))) or d["tty"],
                         "type": "USBTMC instrument" if d["usbtmc"] else "serial",
                         "tty": d["tty"], "driver": d.get("driver"), "serial_number": d.get("serial")},

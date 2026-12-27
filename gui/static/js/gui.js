@@ -36,6 +36,8 @@
   const settingsText = (p) => `${p.baud} ${p.bits}${p.parity.toUpperCase()}${p.stop}${p.flow === "rtscts" ? " RTS/CTS" : ""}`;
   const MODES = { raw: "Raw TCP", rfc2217: "RFC 2217", esphome: "ESPHome", usbtmc: "USBTMC" };
 
+  const portName = (s) => `Port ${s.socket}${s.name ? ` · ${s.name}` : ""}`;
+
   function modeDetails(s) {
     const p = s.settings;
     if (p.mode === "esphome") {
@@ -77,7 +79,7 @@
     return `<div class="card">
       <header class="card-header">
         <span class="icon${d ? "" : " is-off"}">${d ? "usb" : "usb_off"}</span>
-        <h2>Port ${s.socket}</h2>
+        <h2>Port ${s.socket}${s.name ? `<small>${esc(s.name)}</small>` : ""}</h2>
         <span class="card-header-meta">${count ? `${count} client${count > 1 ? "s" : ""}` : ""}</span>
         <a class="icon-button" href="#ports" data-open="${s.socket}" aria-label="Open port ${s.socket}" title="Settings and terminal"><span class="icon">chevron_right</span></a>
       </header>
@@ -117,7 +119,7 @@
   function showTabs() {
     const html = status.sockets.map((s) => `<button class="tab" type="button" role="tab" data-tab="${s.socket}" aria-controls="port-panel"
       aria-selected="${s.socket === current}" tabindex="${s.socket === current ? 0 : -1}">
-      <span>Port ${s.socket}${sessions[s.socket]?.ws ? '<span class="icon" title="Terminal connected">link</span>' : ""}</span>
+      <span>${esc(portName(s))}${sessions[s.socket]?.ws ? '<span class="icon" title="Terminal connected">link</span>' : ""}</span>
       <small>${esc(deviceName(s))} · ${MODES[s.settings.mode]}</small>
     </button>`).join("");
     if (tabs.dataset.html === html) return; // keeps the focus on a tab
@@ -137,6 +139,7 @@
 
   function selectSocket(n) {
     current = n;
+    nameField.value = socketOf(n).name;
     hideHelp();
     showTabs();
     tabs.querySelector("[aria-selected=true]").scrollIntoView({ block: "nearest", inline: "nearest" });
@@ -147,6 +150,20 @@
   document.addEventListener("click", (e) => {
     const n = Number(e.target.closest("[data-open], [data-tab]")?.dataset.open || e.target.closest("[data-tab]")?.dataset.tab);
     if (n && socketOf(n)) selectSocket(n);
+  });
+
+  // Saved when the field is left or on Enter; nothing is disconnected.
+  const nameField = $("[data-port-name]");
+  nameField.addEventListener("change", async () => {
+    const n = current;
+    let j;
+    try {
+      j = await (await postJson(`/api/name/${n}`, { name: nameField.value })).json();
+    } catch {
+      j = { error: "The gateway doesn't answer." };
+    }
+    await loadStatus();
+    if (current === n) setStatus(connStatus, j.ok ? "" : j.error, !j.ok);
   });
 
   // ---------- Connection settings ----------
@@ -303,6 +320,7 @@
     bootloader: () => `${lineHelp(true)}Puts an ESP32 or ESP8266 board with a USB-serial chip in download mode. Turn RTS on and off to start its normal firmware again.
       An ESP32 sends its boot message at 115200 baud, so set the port to that or it shows as garbage. An ESP8266 sends it at 74880, which the gateway doesn't have.`,
     connect: () => (drafts[current] ? unsavedText(socketOf(current), drafts[current]) : saved().mode === "esphome" ? "The terminal can't be used in ESPHome mode, where the port belongs to Home Assistant." : ""),
+    name: () => `What to call this port, such as "Hub 4" or "Firewall console". Shown after the port number, which doesn't change. Saved right away, without disconnecting anyone.`,
     input: () => `Every key: goes straight to the device, so Tab, arrow keys and Ctrl+C work. You only see what you type if the device echoes it.
       Whole lines: for devices that take one command at a time. USBTMC ports always use it.`,
     eol: () => "What the Enter key sends to the device. If a device doesn't react to Enter, try another one.",
@@ -330,7 +348,7 @@
     if (!text) return;
     help.textContent = text.replace(/\n\s+/g, "\n");
     help.hidden = false;
-    el.querySelector("select, button")?.setAttribute("aria-describedby", "help");
+    el.querySelector("select, input, button")?.setAttribute("aria-describedby", "help");
     const at = el.getBoundingClientRect();
     const { width, height } = help.getBoundingClientRect();
     const below = at.bottom + 6 + height <= innerHeight;

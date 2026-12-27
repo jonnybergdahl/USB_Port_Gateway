@@ -2,9 +2,9 @@
 
 *Put USB serial devices and test instruments on your network, over raw TCP, RFC 2217, ESPHome or USBTMC.*
 
-A Raspberry Pi Zero (W or 2 W) with a USB hub, set up from a web page. Plug in serial devices, consoles, ESP32 boards or instruments such as oscilloscopes, and choose per USB port how it is shared: raw TCP and RFC 2217 for terminal apps and scripts, ESPHome for Home Assistant, and USBTMC for test instruments. A terminal in the browser and an MCP server for AI clients use the same ports.
+A Raspberry Pi with a USB hub, set up from a web page. Plug in serial devices, consoles, ESP32 boards or instruments such as oscilloscopes, and choose per USB port how it is shared: raw TCP and RFC 2217 for terminal apps and scripts, ESPHome for Home Assistant, and USBTMC for test instruments. A terminal in the browser and an MCP server for AI clients use the same ports.
 
-> **Status:** runs on a Pi Zero W with the 4-port USB HUB HAT and on a Pi Zero 2 W with the PoE ETH/USB HUB HAT. All four modes work, and both boxes have been used with Home Assistant.
+> **Status:** runs on a Pi Zero W with the 4-port USB HUB HAT and on a Pi Zero 2 W with the PoE ETH/USB HUB HAT. All four modes work, and both boxes have been used with Home Assistant. Raw TCP also works on a Pi 3 B+ with an ordinary 7-port hub.
 
 ## What you can do with it
 
@@ -27,12 +27,13 @@ Up to 4 clients can share a raw TCP, RFC 2217 or USBTMC port. A port in ESPHome 
 |---|---|---|
 | A. PoE | Pi Zero 2 W, ETH/USB HUB HAT (PoE version), PoE switch port or 802.3af injector | 3 |
 | B. Wi-Fi | Pi Zero W, 4-port USB HUB HAT, 5V ~2.5 A supply | 4 |
+| C. Full-size Pi | Pi 3 B+, with or without a USB hub | 4 on the Pi, more with a hub (10 with a 7-port one) |
 
-Both: microSD card 16 GB+ and one USB cable per device.
+All: microSD card 16 GB+ and one USB cable per device.
 
 The Waveshare 4-port HAT didn't work with a Zero 2 W here: its hub kept dropping off the bus (USB error -71, full speed only). A Zero W v1.1 runs it stable at high speed.
 
-The gateway finds out which USB ports there are, up to 16, and saves their numbers, so they stay the same when a hub drops out. An ordinary USB hub should work instead of a HAT, but hasn't been tested.
+The gateway finds out which USB ports there are, up to 16, and saves their numbers, so they stay the same when a hub drops out. On an ordinary hub the numbers often don't follow the order of the sockets, because many 7-port hubs are two hubs inside. Plug a device into each socket to see its number, and give the ports names in the [web GUI](#web-gui). An ordinary hub on a Pi Zero, with an OTG cable, should also work but hasn't been tested.
 
 ### PoE HAT
 
@@ -50,7 +51,7 @@ After a dropout the hub can come back at full speed (12 Mbit/s instead of 480). 
 
 ## Install
 
-1. Write Raspberry Pi OS Lite to the SD card with [Raspberry Pi Imager](https://www.raspberrypi.com/software/): 32-bit for a Zero W, 64-bit for a Zero 2 W. Set a user name and password, turn on SSH, and enter your Wi-Fi if you use it.
+1. Write Raspberry Pi OS Lite to the SD card with [Raspberry Pi Imager](https://www.raspberrypi.com/software/): 32-bit for a Zero W, 64-bit for a Zero 2 W or a Pi 3. Set a user name and password, turn on SSH, and enter your Wi-Fi if you use it.
 
 2. Sign in to the Pi over SSH and get the code:
 
@@ -74,7 +75,7 @@ After a dropout the hub can come back at full speed (12 Mbit/s instead of 480). 
 
 ESPHome mode needs a program that is built on the Pi, for its host name. Skip this if you don't use Home Assistant.
 
-1. Build it as your normal user, after step 3 above. The first time takes about 35 minutes on a Zero W and 8 minutes on a Zero 2 W:
+1. Build it as your normal user, after step 3 above. The first time takes about 35 minutes on a Zero W, 8 minutes on a Zero 2 W and 4 minutes on a Pi 3 B+:
 
    ```sh
    tools/build-esphome.sh
@@ -113,7 +114,7 @@ sudo setup/install.sh --esphome --hostname usb-gateway    # leave out --esphome 
 
 | Page | What it does |
 |---|---|
-| Status | What is plugged into each port, its mode, address and connected clients |
+| Status | What is plugged into each port, its name, mode, address and connected clients |
 | Ports | Settings and a terminal for each port |
 | System | Host name, addresses, load, temperature, service logs, **Refresh ports** and the MCP server |
 | Account | Changes the password (account menu, top right) |
@@ -122,10 +123,11 @@ sudo setup/install.sh --esphome --hostname usb-gateway    # leave out --esphome 
 
 Saving disconnects only that port's clients. The exceptions are ports in ESPHome mode, which share one program, and ports in USBTMC mode, which share another: saving one disconnects the others in the same mode.
 
+- **Name:** give a port a name of your own, such as "Hub 4" or "Firewall console". It shows after the port number. On many hubs the numbers don't follow the order of the sockets, so names help you find the right one.
 - **Terminal:** every key goes straight to the device, so logins, Tab, arrow keys, Ctrl+C and full-screen programs work. **Whole lines** sends one line at a time instead.
 - **Reachable from:** pick **Web terminal** to close the port to the network, so a console can only be used after signing in to the GUI (or with the MCP server's key, when that is on).
 - **RTS, DTR and Bootloader:** switch the two control lines, or put an ESP32 or ESP8266 board in download mode. See [Flashing an ESP32](docs/flashing-esp32.md).
-- **Another hub:** after connecting one, select **Refresh ports** on the System page. Settings stay with their USB port.
+- **Another hub:** after connecting one, select **Refresh ports** on the System page. Settings and names stay with their USB port.
 
 The GUI, raw TCP, RFC 2217 and USBTMC have no encryption, so use the gateway only on a network you trust. The GUI's icons come from Google Fonts, so your browser needs internet access to show them.
 

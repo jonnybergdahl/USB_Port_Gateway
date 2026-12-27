@@ -40,6 +40,17 @@ Pi Zero 2 W Rev 1.0, Raspberry Pi OS Lite 64-bit (trixie), ETH/USB HUB HAT on Po
 | Not tested | USBTMC with PyVISA, in the web terminal, with commands that carry binary data, or with the USB hub at high speed (it had fallen back to full speed); running for a long time |
 | After the rename to USB Port Gateway (2026-12-23) | Cleaned and installed again. Raw TCP, RFC 2217 and ESPHome mode each echo 20 of 20 texts. Home Assistant discovers it under the new name and sets its key. Two replugs and a reboot recover by themselves. USBTMC not tested again |
 
+## On a Pi 3 B+ with a 7-port hub
+
+Raspberry Pi 3 B+, Raspberry Pi OS 64-bit (trixie), Ethernet, an ordinary 7-port hub (USB ID 0835:8500), TinyS3 with the echo firmware in the hub and an ESP32 board with a CP2104 in the Pi (2026-12-27):
+
+| What | Result |
+|---|---|
+| Port detection | 10 ports: three on the Pi and seven on the hub, which is two hubs inside. Left out: a built-in HID device in each half, and a port of the Pi's own hub chip that has no socket |
+| Moving a device | The TinyS3 was found in each of the hub's seven sockets, and the hub never dropped out |
+| Raw TCP | 20 lines of 190 characters echoed intact on both boards at the same time, at 115200 (ESP32) |
+| ESPHome build | 4 min including installing ESPHome; the Pi slowed down a little from heat |
+
 ## Web terminal
 
 The GUI on a Mac with a simulated console, a shell on a pseudo-terminal (2026-12-22):
@@ -90,4 +101,5 @@ The same tests straight from serialx to the TinyS3 (no gateway) apply baud, pari
 
 ## Not tested yet
 
-- Does an ordinary USB hub on an OTG cable work instead of the HAT? The detection follows hubs behind hubs, which is how many 7-port hubs are built, but has only been tested with made-up ones.
+- Does an ordinary USB hub on an OTG cable work on a Pi Zero instead of the HAT?
+- RFC 2217, ESPHome mode and USBTMC on the Pi 3 B+.

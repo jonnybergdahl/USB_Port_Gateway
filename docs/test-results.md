@@ -106,3 +106,4 @@ The same tests straight from serialx to the TinyS3 (no gateway) apply baud, pari
 
 - Does an ordinary USB hub on an OTG cable work on a Pi Zero instead of the HAT?
 - USBTMC on the Pi 3 B+.
+- Other Raspberry Pi models, such as the Pi 4. The Pi 5 needs changes first: the code expects all USB ports on the first controller (`1-1`), and the Pi 5 has several.

@@ -2,9 +2,11 @@
 
 *Put USB serial devices and test instruments on your network, over raw TCP, RFC 2217, ESPHome or USBTMC.*
 
-A Raspberry Pi with a USB hub, set up from a web page. Plug in serial devices, consoles, ESP32 boards or instruments such as oscilloscopes, and choose per USB port how it is shared: raw TCP and RFC 2217 for terminal apps and scripts, ESPHome for Home Assistant, and USBTMC for test instruments. A terminal in the browser and an MCP server for AI clients use the same ports.
+Turns a Raspberry Pi into a USB gateway, set up from a web page. Works on any Raspberry Pi with USB up to the Pi 4, with its own USB ports or a hub. Plug in serial devices, consoles, ESP32 boards or instruments such as oscilloscopes, and choose per USB port how it is shared: raw TCP and RFC 2217 for terminal apps and scripts, ESPHome for Home Assistant, and USBTMC for test instruments. A terminal in the browser and an MCP server for AI clients use the same ports.
 
-> **Status:** runs on a Pi Zero W with the 4-port USB HUB HAT and on a Pi Zero 2 W with the PoE ETH/USB HUB HAT. All four modes work there, and both boxes have been used with Home Assistant. A Pi 3 B+ with an ordinary 7-port hub also works, with all modes but USBTMC tested.
+![The Ports page: settings and a terminal for the selected port](docs/images/ports.png)
+
+> **Status:** tested on a Pi Zero W, a Pi Zero 2 W and a Pi 3 B+, also with Home Assistant. Other models up to the Pi 4 should work the same way but haven't been tried. The Pi 5 isn't supported yet, because its USB ports are wired differently.
 
 ## What you can do with it
 
@@ -23,13 +25,17 @@ Up to 4 clients can share a raw TCP, RFC 2217 or USBTMC port. A port in ESPHome 
 
 ## Hardware
 
+Any Raspberry Pi with USB up to the Pi 4 will do. A bigger Pi has USB ports of its own; a Pi Zero needs a hub. These are the combinations that have been tested:
+
 | Option | Parts | Device ports |
 |---|---|---|
 | A. PoE | Pi Zero 2 W, ETH/USB HUB HAT (PoE version), PoE switch port or 802.3af injector | 3 |
 | B. Wi-Fi | Pi Zero W, 4-port USB HUB HAT, 5V ~2.5 A supply | 4 |
-| C. Full-size Pi | Pi 3 B+, with or without a USB hub | 4 on the Pi, more with a hub (10 with a 7-port one) |
+| C. Full-size Pi | Pi 3 B+, with an ordinary 7-port USB hub or without a hub | 4 on the Pi, more with a hub (10 with a 7-port one) |
 
 All: microSD card 16 GB+ and one USB cable per device.
+
+A Pi 4 has four USB ports of its own, and its Ethernet isn't on USB.
 
 The Waveshare 4-port HAT didn't work with a Zero 2 W here: its hub kept dropping off the bus (USB error -71, full speed only). A Zero W v1.1 runs it stable at high speed.
 
@@ -51,7 +57,7 @@ After a dropout the hub can come back at full speed (12 Mbit/s instead of 480). 
 
 ## Install
 
-1. Write Raspberry Pi OS Lite to the SD card with [Raspberry Pi Imager](https://www.raspberrypi.com/software/): 32-bit for a Zero W, 64-bit for a Zero 2 W or a Pi 3. Set a user name and password, turn on SSH, and enter your Wi-Fi if you use it.
+1. Write Raspberry Pi OS Lite to the SD card with [Raspberry Pi Imager](https://www.raspberrypi.com/software/): 32-bit for a Zero W or Pi 1, 64-bit for a Zero 2 W, Pi 3 or Pi 4. Set a user name and password, turn on SSH, and enter your Wi-Fi if you use it.
 
 2. Sign in to the Pi over SSH and get the code:
 
@@ -112,6 +118,10 @@ sudo setup/install.sh --esphome --hostname usb-gateway    # leave out --esphome 
 
 ## Web GUI
 
+The pictures show made-up devices.
+
+![The Status page: what is plugged into each port, its address and who is connected](docs/images/status.png)
+
 | Page | What it does |
 |---|---|
 | Status | What is plugged into each port, its name, mode, address and connected clients |
@@ -119,7 +129,9 @@ sudo setup/install.sh --esphome --hostname usb-gateway    # leave out --esphome 
 | System | Host name, addresses, load, temperature, service logs, **Refresh ports** and the MCP server |
 | Account | Changes the password (account menu, top right) |
 
-**Setting up a port:** open **Ports**, pick the port's tab, and choose mode, baud rate, format (such as 8N1) and flow control. **Connect** saves the settings and opens a terminal (in ESPHome mode, which has no terminal, the button is **Save**). Hold the mouse over a setting for help.
+![The System page: the Pi, its services and the MCP server](docs/images/system.png)
+
+**Setting up a port:** open **Ports**, pick the port's tab (tinted when something is plugged in), and choose mode, baud rate, format (such as 8N1) and flow control. **Connect** saves the settings and opens a terminal (in ESPHome mode, which has no terminal, the button is **Save**). Hold the mouse over a setting for help.
 
 Saving disconnects only that port's clients. The exceptions are ports in ESPHome mode, which share one program, and ports in USBTMC mode, which share another: saving one disconnects the others in the same mode.
 

@@ -22,6 +22,7 @@ pre {
 /* ---------- Status: one card per socket ---------- */
 
 .card-header .card-header-meta {
+  white-space: nowrap;
   margin-left: auto;
   font-size: 0.85rem;
   color: var(--color-text-muted);
@@ -29,6 +30,15 @@ pre {
 
 .card-header .icon.is-off {
   color: var(--color-text-muted);
+}
+
+/* Wide enough for an address on one line. */
+[data-sockets] {
+  grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr));
+}
+
+.card-header .icon-button {
+  text-decoration: none;
 }
 
 .card-header h2 small {
@@ -74,6 +84,7 @@ pre {
 
 .tabs {
   display: flex;
+  gap: var(--space-1);
   flex: none;
   overflow-x: auto;
   margin-bottom: var(--space-3);
@@ -92,10 +103,17 @@ pre {
   background: none;
   border: 0;
   border-bottom: 3px solid transparent;
+  border-radius: var(--radius-md) var(--radius-md) 0 0;
   cursor: pointer;
 }
 
-.tab:hover {
+/* Something is plugged in. */
+.tab.has-device {
+  background: var(--color-accent-soft);
+}
+
+.tab:hover,
+.tab.has-device:hover {
   color: var(--color-text);
   background: var(--color-surface-hover);
 }

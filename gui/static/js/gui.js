@@ -117,7 +117,7 @@
   const tabs = $("[data-port-tabs]");
 
   function showTabs() {
-    const html = status.sockets.map((s) => `<button class="tab" type="button" role="tab" data-tab="${s.socket}" aria-controls="port-panel"
+    const html = status.sockets.map((s) => `<button class="tab${s.device ? " has-device" : ""}" type="button" role="tab" data-tab="${s.socket}" aria-controls="port-panel"
       aria-selected="${s.socket === current}" tabindex="${s.socket === current ? 0 : -1}">
       <span>${esc(portName(s))}${sessions[s.socket]?.ws ? '<span class="icon" title="Terminal connected">link</span>' : ""}</span>
       <small>${esc(deviceName(s))} · ${MODES[s.settings.mode]}</small>

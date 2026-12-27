@@ -4,7 +4,7 @@
 
 A Raspberry Pi with a USB hub, set up from a web page. Plug in serial devices, consoles, ESP32 boards or instruments such as oscilloscopes, and choose per USB port how it is shared: raw TCP and RFC 2217 for terminal apps and scripts, ESPHome for Home Assistant, and USBTMC for test instruments. A terminal in the browser and an MCP server for AI clients use the same ports.
 
-> **Status:** runs on a Pi Zero W with the 4-port USB HUB HAT and on a Pi Zero 2 W with the PoE ETH/USB HUB HAT. All four modes work, and both boxes have been used with Home Assistant. Raw TCP also works on a Pi 3 B+ with an ordinary 7-port hub.
+> **Status:** runs on a Pi Zero W with the 4-port USB HUB HAT and on a Pi Zero 2 W with the PoE ETH/USB HUB HAT. All four modes work there, and both boxes have been used with Home Assistant. A Pi 3 B+ with an ordinary 7-port hub also works, with all modes but USBTMC tested.
 
 ## What you can do with it
 

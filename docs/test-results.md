@@ -49,6 +49,9 @@ Raspberry Pi 3 B+, Raspberry Pi OS 64-bit (trixie), Ethernet, an ordinary 7-port
 | Port detection | 10 ports: three on the Pi and seven on the hub, which is two hubs inside. Left out: a built-in HID device in each half, and a port of the Pi's own hub chip that has no socket |
 | Moving a device | The TinyS3 was found in each of the hub's seven sockets, and the hub never dropped out |
 | Raw TCP | 20 lines of 190 characters echoed intact on both boards at the same time, at 115200 (ESP32) |
+| RFC 2217 | 20 of 20 lines at 115200 and at 57600, set by the client (ESP32) |
+| ESPHome mode | 20 of 20 lines at 115200, 5 of 5 at 57600 (TinyS3) |
+| Home Assistant | 2026.12.3 discovers and adds it, and sets its own key; connections without a key are refused |
 | ESPHome build | 4 min including installing ESPHome; the Pi slowed down a little from heat |
 
 ## Web terminal
@@ -102,4 +105,4 @@ The same tests straight from serialx to the TinyS3 (no gateway) apply baud, pari
 ## Not tested yet
 
 - Does an ordinary USB hub on an OTG cable work on a Pi Zero instead of the HAT?
-- RFC 2217, ESPHome mode and USBTMC on the Pi 3 B+.
+- USBTMC on the Pi 3 B+.

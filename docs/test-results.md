@@ -55,7 +55,8 @@ Pi Zero Rev 1.3 (no Wi-Fi), Raspberry Pi OS Lite 32-bit (trixie), ser2net 4.6.4,
 | ESPHome build | 24 min including installing ESPHome |
 | Home Assistant | Discovers and adds it, and sets its own key; connections without a key or with the all-zeros key are refused |
 | Restart | In ESPHome mode, SSH, the web GUI and Home Assistant's connection were all back about 2 minutes after the Pi started, without help |
-| Not tested | Replugging a device, sending data through Home Assistant, and USBTMC |
+| Replug | Each board once, at the HAT: both came back on their own ports within a few seconds, and the hub and Ethernet stayed up. The HAT sits on the Pi's expansion header, much more firmly than the PoE one, which may be why. RFC 2217 then echoed 20 of 20 lines at each speed again, and Home Assistant reconnected by itself |
+| Not tested | Sending data through Home Assistant, and USBTMC |
 
 ## On a Pi 3 B+ with a 7-port hub
 

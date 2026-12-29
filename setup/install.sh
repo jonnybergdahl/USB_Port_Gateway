@@ -118,10 +118,10 @@ if [[ $GUI -eq 1 ]]; then
   systemctl disable --now ser2net
   install -m 0644 "$REPO_DIR/systemd/usb-port-gateway-ser2net@.service" /etc/systemd/system/
   systemctl daemon-reload
-  for n in $(seq "$MAX_SOCKETS"); do
-    systemctl enable --quiet "usb-port-gateway-ser2net@$n"
-    systemctl restart "usb-port-gateway-ser2net@$n"
-  done
+  # All in one command each: one at a time is slow on a Zero W.
+  mapfile -t units < <(seq -f 'usb-port-gateway-ser2net@%g' "$MAX_SOCKETS")
+  systemctl enable --quiet "${units[@]}"
+  systemctl restart "${units[@]}"
 else
   # First run only: keep the packaged config and install the example.
   if [[ ! -f /etc/ser2net.yaml.orig ]]; then

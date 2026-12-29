@@ -45,6 +45,27 @@ add_config_line() {
   grep -qxF "$1" "$CONFIG_TXT" || echo "$1" >> "$CONFIG_TXT"
 }
 
+# Runs apt only when a package is missing: refreshing the package lists takes
+# minutes on a Zero W, and an update of the gateway rarely needs it.
+APT_UPDATED=0
+install_packages() {
+  local package missing=()
+  for package in "$@"; do
+    if [[ "$(dpkg-query -W -f='${db:Status-Status}' "$package" 2>/dev/null)" != installed ]]; then
+      missing+=("$package")
+    fi
+  done
+  if [[ ${#missing[@]} -eq 0 ]]; then
+    echo "Already installed: $*"
+    return
+  fi
+  if [[ $APT_UPDATED -eq 0 ]]; then
+    apt-get -o DPkg::Lock::Timeout=600 update
+    APT_UPDATED=1
+  fi
+  apt-get -o DPkg::Lock::Timeout=600 install -y "${missing[@]}"
+}
+
 if [[ $ESPHOME -eq 1 ]]; then
   # Check before changing anything else.
   BUILD="$REPO_DIR/esphome/.esphome/build/$HOSTNAME_NEW"
@@ -69,8 +90,7 @@ if [[ $ETHERNET -eq 1 ]]; then
 fi
 
 echo "== Packages"
-apt-get -o DPkg::Lock::Timeout=600 update
-apt-get -o DPkg::Lock::Timeout=600 install -y avahi-daemon
+install_packages avahi-daemon
 
 echo "== Service user"
 id usbgw &>/dev/null || useradd --system --no-create-home --user-group --groups dialout usbgw
@@ -87,7 +107,7 @@ udevadm trigger --action=add --subsystem-match=tty
 udevadm trigger --action=add --subsystem-match=usbmisc
 
 echo "== ser2net"
-apt-get -o DPkg::Lock::Timeout=600 install -y ser2net
+install_packages ser2net
 # The GUI writes a ser2net config per raw or RFC 2217 socket and links the
 # sockets in ESPHome mode here; the ESPHome program (same user) opens the links
 # and keeps its preferences next to them.
@@ -141,7 +161,7 @@ fi
 
 if [[ $GUI -eq 1 ]]; then
   echo "== Web GUI"
-  apt-get -o DPkg::Lock::Timeout=600 install -y python3-aiohttp
+  install_packages python3-aiohttp
   install -d /opt/usb-port-gateway/gui
   install -m 0755 "$REPO_DIR/gui/usb_port_gateway_gui.py" /opt/usb-port-gateway/gui/
   install -m 0644 "$REPO_DIR/gui/mcp_server.py" /opt/usb-port-gateway/gui/

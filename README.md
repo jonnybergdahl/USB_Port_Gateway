@@ -6,7 +6,7 @@ Turns a Raspberry Pi into a USB gateway, set up from a web page. Works on any Ra
 
 ![The Ports page: settings and a terminal for the selected port](docs/images/ports.png)
 
-> **Status:** tested on a Pi Zero W, a Pi Zero 2 W and a Pi 3 B+, also with Home Assistant. Other models up to the Pi 4 should work the same way but haven't been tried. The Pi 5 isn't supported yet, because its USB ports are wired differently.
+> **Status:** tested on a Pi Zero, a Pi Zero W, a Pi Zero 2 W and a Pi 3 B+, also with Home Assistant. Other models up to the Pi 4 should work the same way but haven't been tried. The Pi 5 isn't supported yet, because its USB ports are wired differently.
 
 ## What you can do with it
 
@@ -32,6 +32,7 @@ Any Raspberry Pi with USB up to the Pi 4 will do. A bigger Pi has USB ports of i
 | A. PoE | Pi Zero 2 W, ETH/USB HUB HAT (PoE version), PoE switch port or 802.3af injector | 3 |
 | B. Wi-Fi | Pi Zero W, 4-port USB HUB HAT, 5V ~2.5 A supply | 4 |
 | C. Full-size Pi | Pi 3 B+, with an ordinary 7-port USB hub or without a hub | 4 on the Pi, more with a hub (10 with a 7-port one) |
+| D. Ethernet, USB power | Pi Zero, ETH/USB HUB HAT, 5V USB supply | 3 |
 
 All: microSD card 16 GB+ and one USB cable per device.
 
@@ -57,7 +58,7 @@ After a dropout the hub can come back at full speed (12 Mbit/s instead of 480). 
 
 ## Install
 
-1. Write Raspberry Pi OS Lite to the SD card with [Raspberry Pi Imager](https://www.raspberrypi.com/software/): 32-bit for a Zero W or Pi 1, 64-bit for a Zero 2 W, Pi 3 or Pi 4. Set a user name and password, turn on SSH, and enter your Wi-Fi if you use it.
+1. Write Raspberry Pi OS Lite to the SD card with [Raspberry Pi Imager](https://www.raspberrypi.com/software/): 32-bit for a Zero, Zero W or Pi 1, 64-bit for a Zero 2 W, Pi 3 or Pi 4. Set a user name and password, turn on SSH, and enter your Wi-Fi if you use it.
 
 2. Sign in to the Pi over SSH and get the code:
 

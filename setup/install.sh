@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Sets up a Raspberry Pi on stock Raspberry Pi OS Lite as a USB Port Gateway.
-# Tested on a Zero W with Pi OS Lite 32-bit, and a Zero 2 W and a 3 B+ with 64-bit (trixie).
+# Tested on a Zero and a Zero W with Pi OS Lite 32-bit, and a Zero 2 W and a 3 B+ with 64-bit (trixie).
 #
 # Usage: sudo ./install.sh [--esphome] [--no-gui] [--ethernet] [--overlayfs] [--hostname NAME]
 #   (default)     the web GUI on port 80, and a ser2net per USB port;

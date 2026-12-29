@@ -32,7 +32,7 @@ Files in `gui/static/`: `index.html` and `login.html`, the template's `css/theme
 
 | Path | What it is |
 |---|---|
-| `setup/install.sh` | Sets up stock Raspberry Pi OS Lite (32-bit on a Zero W): Bluetooth off, ser2net, the web GUI (unless `--no-gui`), the ESPHome program (`--esphome`), optional read-only root |
+| `setup/install.sh` | Sets up stock Raspberry Pi OS Lite (32-bit on a Zero or Zero W): Bluetooth off, ser2net, the web GUI (unless `--no-gui`), the ESPHome program (`--esphome`), optional read-only root |
 | `ser2net/ser2net.yaml.example` | ser2net config for use without the web GUI (`--no-gui`): USB ports 1–4 on raw TCP 3001–3004, up to 4 clients each |
 | `gui/` | Web GUI: `usb_port_gateway_gui.py` (aiohttp), its MCP server `mcp_server.py`, and `static/` (pages in the Web_Bergdahl_Template look) |
 | `systemd/usb-port-gateway-gui.service` | Web GUI service unit (user `usbgw`, port 80) |

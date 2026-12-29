@@ -40,6 +40,23 @@ Pi Zero 2 W Rev 1.0, Raspberry Pi OS Lite 64-bit (trixie), ETH/USB HUB HAT on Po
 | Not tested | USBTMC with PyVISA, in the web terminal, with commands that carry binary data, or with the USB hub at high speed (it had fallen back to full speed); running for a long time |
 | After the rename to USB Port Gateway (2026-12-23) | Cleaned and installed again. Raw TCP, RFC 2217 and ESPHome mode each echo 20 of 20 texts. Home Assistant discovers it under the new name and sets its key. Two replugs and a reboot recover by themselves. USBTMC not tested again |
 
+## On a Pi Zero with the ETH/USB HUB HAT
+
+Pi Zero Rev 1.3 (no Wi-Fi), Raspberry Pi OS Lite 32-bit (trixie), ser2net 4.6.4, Ethernet through the HAT, powered over USB, TinyS3 with the echo firmware in port 1 and an ESP32 board with a CP2104 in port 3 (2026-12-29):
+
+| What | Result |
+|---|---|
+| Power and hub | No undervoltage; the hub and Ethernet run at high speed, also after two restarts |
+| Port detection | 3 ports; the HAT's own Ethernet is left out |
+| Raw TCP | 20 of 20 lines of 190 characters echoed intact on both boards at the same time, at 115200: 8 ms a line on the TinyS3, 43 ms on the ESP32 |
+| RFC 2217 | 20 of 20 lines at 115200, 57600, 9600 and 921600, set by the client (ESP32) |
+| ESPHome mode | 20 of 20 lines at 115200 8N1 and at 9600 8E1; the TinyS3 reports each change, and DTR and RTS |
+| Empty port | Raw TCP says "Device open failure" and closes the connection |
+| ESPHome build | 24 min including installing ESPHome |
+| Home Assistant | Discovers and adds it, and sets its own key; connections without a key or with the all-zeros key are refused |
+| Restart | In ESPHome mode, SSH, the web GUI and Home Assistant's connection were all back about 2 minutes after the Pi started, without help |
+| Not tested | Replugging a device, sending data through Home Assistant, and USBTMC |
+
 ## On a Pi 3 B+ with a 7-port hub
 
 Raspberry Pi 3 B+, Raspberry Pi OS 64-bit (trixie), Ethernet, an ordinary 7-port hub (USB ID 0835:8500), TinyS3 with the echo firmware in the hub and an ESP32 board with a CP2104 in the Pi (2026-12-27):

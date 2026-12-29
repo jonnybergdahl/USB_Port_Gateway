@@ -63,6 +63,7 @@ Files in `gui/static/`: `index.html` and `login.html`, the template's `css/theme
 - `serial_proxy.*` and `uart_component_host.*`: report the USB device behind each port (names, IDs and serial number from `/sys`), and a port that couldn't be opened as one without a device. Home Assistant names the ports after that and leaves out the ones without a device. Stock ESPHome only does this for USB ports on an ESP32.
 - `serial_proxy.*` and `api`: check once a second whether each device is still there, and tell connected clients when it's gone.
 - `uart_component_host.*`: log a port error once instead of on every read, which filled the log when a client had an unplugged port open.
+- `uart_component_host.cpp`: warn in the config dump when a port refused its settings, with the port and its first error.
 - `uart/__init__.py`: allows port paths with more than two levels, such as `/var/lib/usb-port-gateway/esphome/port1`. ESPHome 2026.11.0 only accepts paths like `/dev/ttyUSB0`. Fixed in ESPHome by [esphome/esphome#24623](https://github.com/esphome/esphome/pull/24623), so remove this part of the patch when upgrading to a release that has it.
 
 `tools/prepare-components.sh` copies `api`, `uart` and `serial_proxy` from the installed ESPHome into `components/` (git-ignored, since it's ESPHome's GPLv3 source) and applies the patch. `esphome/usb-port-gateway.yaml` loads them as `external_components`. Run the script again after upgrading ESPHome, and drop it once the fix is in ESPHome.

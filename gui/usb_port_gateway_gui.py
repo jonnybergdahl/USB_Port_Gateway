@@ -41,6 +41,7 @@ import hmac
 import ipaddress
 import json
 import os
+import re
 import secrets
 import socket
 import sys
@@ -494,6 +495,8 @@ async def auth_mw(request, handler):
         raise web.HTTPNotFound()  # MCP clients look here for another way to sign in
     if request.path.startswith("/api/") or request.path.startswith("/ws/"):
         raise web.HTTPUnauthorized(text="login required")
+    if re.fullmatch(r"/port/[0-9]+", request.path):
+        return redirect(f"/login?next={request.path}")
     return redirect("/login")
 
 
@@ -521,7 +524,9 @@ async def make_hash(password):
 
 
 async def api_auth_state(request):
-    return web.json_response({"setup": not has_account(request.app["cfg"])})
+    cfg = request.app["cfg"]
+    return web.json_response({"setup": not has_account(cfg),
+                              "signed_in": valid_session(cfg, request.cookies.get("upg_session", ""))})
 
 
 async def api_setup(request):
@@ -1008,6 +1013,7 @@ def make_app():
     app.cleanup_ctx.append(background)
     save_config(app["cfg"])  # keep the generated secret across restarts
     app.router.add_get("/", index)
+    app.router.add_get("/port/{n:[0-9]+}", index)  # the same page, showing only that port
     app.router.add_get("/login", login_page)
     app.router.add_get("/api/auth-state", api_auth_state)
     app.router.add_post("/api/setup", api_setup)

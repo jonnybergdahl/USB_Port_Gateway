@@ -138,6 +138,7 @@ Saving disconnects only that port's clients. The exceptions are ports in ESPHome
 
 - **Name:** give a port a name of your own, such as "Hub 4" or "Firewall console". It shows after the port number. On many hubs the numbers don't follow the order of the sockets, so names help you find the right one.
 - **Terminal:** every key goes straight to the device, so logins, Tab, arrow keys, Ctrl+C and full-screen programs work. **Whole lines** sends one line at a time instead.
+- **A window for one port:** `http://<host>/port/N` shows only port N's settings and terminal, for a bookmark or a link. It asks you to sign in first if you aren't.
 - **Reachable from:** pick **Web terminal** to close the port to the network, so a console can only be used after signing in to the GUI (or with the MCP server's key, when that is on).
 - **RTS, DTR and Bootloader:** switch the two control lines, or put an ESP32 or ESP8266 board in download mode. See [Flashing an ESP32](docs/flashing-esp32.md).
 - **Another hub:** after connecting one, select **Refresh ports** on the System page. Settings and names stay with their USB port.

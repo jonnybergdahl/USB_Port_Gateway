@@ -82,6 +82,16 @@ pre {
   padding: var(--space-3) var(--space-4);
 }
 
+/* /port/N: only that port's panel, for a window of its own. */
+.app.is-single-port {
+  grid-template: 1fr / 1fr;
+  grid-template-areas: "main";
+}
+
+.is-single-port :is(.topbar, .sidebar, .footer, .tabs, [data-new-ports]) {
+  display: none;
+}
+
 .tabs {
   display: flex;
   gap: var(--space-1);

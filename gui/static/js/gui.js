@@ -8,10 +8,13 @@
   const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
   let status = null;
 
+  // The port in /port/N, which shows only that port; null on the normal pages.
+  const singlePort = location.pathname.startsWith("/port/") ? Number(location.pathname.split("/")[2]) : null;
+
   async function api(path, opts) {
     const r = await fetch(path, opts);
     if (r.status === 401) {
-      location.href = "/login";
+      location.href = singlePort === null ? "/login" : `/login?next=${location.pathname}`;
       throw new Error("signed out");
     }
     return r;
@@ -103,8 +106,22 @@
       el.hidden = !status.new_ports;
       el.innerHTML = `The connected hub has ${status.new_ports} ports, and some of them have no number yet. Go to <a href="#system">System</a> and select Refresh ports to use them.`;
     }
-    if (!current || !socketOf(current)) selectSocket(status.sockets[0].socket);
+    if (singlePort !== null) showSinglePort();
+    else if (!current || !socketOf(current)) selectSocket(status.sockets[0].socket);
     else showTabs();
+  }
+
+  function showSinglePort() {
+    const s = socketOf(singlePort);
+    const missing = $("[data-no-port]");
+    missing.hidden = Boolean(s);
+    missing.textContent = s ? "" : `This gateway has no port ${singlePort}.`;
+    $("#port-panel").hidden = !s;
+    const name = s ? portName(s) : `Port ${singlePort}`;
+    $("[data-page=ports] h1").textContent = name;
+    document.title = `${name} · USB Port Gateway`;
+    if (!s) current = 0;
+    else if (!current) selectSocket(singlePort);
   }
 
   // ---------- Ports: a tab per port ----------

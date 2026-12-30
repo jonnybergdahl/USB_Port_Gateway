@@ -59,12 +59,18 @@
       const button = form.querySelector("button");
       let setup = false;
 
+      // Back to the port's own page if that is where the browser was going.
+      const next = new URLSearchParams(location.search).get("next");
+      const target = /^\/port\/[0-9]+$/.test(next) ? next : "/";
+
       function showError(text) {
         error.textContent = text;
         error.hidden = !text;
       }
 
       fetch("/api/auth-state").then((r) => r.json()).then((state) => {
+        // A link on another site comes here without the session cookie (SameSite=Strict).
+        if (state.signed_in) return location.replace(target);
         setup = state.setup;
         for (const el of document.querySelectorAll("[data-setup-only]")) el.hidden = !setup;
         if (setup) {
@@ -94,7 +100,7 @@
           });
           const j = await r.json().catch(() => ({}));
           if (r.ok && j.ok) {
-            location.href = "/";
+            location.href = target;
             return;
           }
           showError(j.error || "Sign-in failed.");

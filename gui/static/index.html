@@ -82,6 +82,7 @@
       <section class="page" data-page="ports" hidden>
         <h1 class="visually-hidden">Ports</h1>
         <p class="notice" data-new-ports hidden></p>
+        <p class="notice" data-no-port hidden></p>
         <div class="tabs" role="tablist" aria-label="Ports" data-port-tabs></div>
 
         <div class="port-panel" role="tabpanel" id="port-panel">
@@ -249,6 +250,12 @@
   <script>
     for (const el of document.querySelectorAll("[data-app-name]")) el.textContent = document.title;
     document.querySelector("[data-year]").textContent = new Date().getFullYear();
+
+    // /port/N shows only that port. app.js opens the first page, so put Ports first before it runs.
+    if (location.pathname.startsWith("/port/")) {
+      document.querySelector(".app").classList.add("is-single-port");
+      document.querySelector(".main").prepend(document.querySelector("[data-page=ports]"));
+    }
   </script>
 </body>
 </html>

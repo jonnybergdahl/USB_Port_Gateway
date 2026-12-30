@@ -1,9 +1,9 @@
 # What does this implement/fix?
 
-On the host platform, a serial proxy client that changes the baud rate, parity, data bits, stop bits or flow control gets `OK` back, but the serial port keeps the settings from the YAML. The host UART only applied its settings once, in `setup()`, and had no `load_settings()` for the serial proxy to call.
+On the host platform, a serial proxy client that changes the baud rate, parity, data bits, or stop bits gets `OK` back, but the serial port keeps the settings from the YAML. The host UART only applied its settings once, in `setup()`, and had no `load_settings()` for the serial proxy to call.
 
 - `HostUartComponent` now has `load_settings()`, which applies the current settings to the open port. `setup()` uses the same code.
-- RTS/CTS flow control is applied when it is set. Before, the host UART always turned it off.
+- RTS/CTS flow control stays off, as before. Writes to the port block, so a device that holds CTS off could stop the main loop.
 - Failures to read or apply the port settings are now logged. One visible effect: a port that is not a terminal, such as `/dev/null`, logs an error at startup but still works as before.
 - `load_settings()` is optional to override on host, so virtual, mock and external host UARTs still compile unchanged.
 

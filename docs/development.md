@@ -58,7 +58,7 @@ Files in `gui/static/`: `index.html` and `login.html`, the template's `css/theme
 [patches/host-uart-load-settings.patch](../patches/host-uart-load-settings.patch) fixes that, and more:
 
 - `uart_component.h`: declares `load_settings()` for `USE_HOST` too.
-- `uart_component_host.*`: the termios setup moves from `setup()` into `apply_settings_()`, which `load_settings()` calls again on the open port. RTS/CTS flow control is now honored instead of always being turned off.
+- `uart_component_host.*`: the termios setup moves from `setup()` into `apply_settings_()`, which `load_settings()` calls again on the open port. RTS/CTS flow control stays off, as in stock ESPHome, even when a client asks for it: writes to a port block, so a device that holds CTS off could stop the program, and with it all ports in ESPHome mode.
 - `serial_proxy.cpp`: calls `load_settings()` on `USE_HOST` too, and answers with an error when the port refuses the settings, such as a baud rate Linux doesn't have.
 - `serial_proxy.*` and `uart_component_host.*`: report the USB device behind each port (names, IDs and serial number from `/sys`), and a port that couldn't be opened as one without a device. Home Assistant names the ports after that and leaves out the ones without a device. Stock ESPHome only does this for USB ports on an ESP32.
 - `serial_proxy.*` and `api`: check once a second whether each device is still there, and tell connected clients when it's gone.

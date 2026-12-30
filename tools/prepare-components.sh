@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Copies ESPHome's api, uart and serial_proxy components from the installed ESPHome
 # into components/ and applies patches/host-uart-load-settings.patch, so on the
-# host platform a serial proxy client can change baud rate, parity, stop bits
-# and flow control, and sees which USB device is behind each port. esphome/usb-port-gateway.yaml loads them as
-# external_components.
+# host platform a serial proxy client can change baud rate, data bits, parity
+# and stop bits, and sees which USB device is behind each port.
+# esphome/usb-port-gateway.yaml loads them as external_components.
 #
 # Usage: tools/prepare-components.sh [path/to/python]
 #   Default python: .venv/bin/python (the one ESPHome is installed in)
